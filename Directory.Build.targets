@@ -1,0 +1,8 @@
+<Project>
+  <!-- memoryjs 3.5.1 assigns string literals to char pointers. -->
+  <ItemDefinitionGroup Condition="'$(MSBuildProjectName)' == 'memoryjs'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /Zc:strictStrings-</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>

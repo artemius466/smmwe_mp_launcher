@@ -1,0 +1,49 @@
+{
+  "name": "smmwe-mp-launcher",
+  "version": "1.0.0",
+  "description": "Portable launcher for SMM:WE Multiplayer",
+  "author": "SMM:WE Multiplayer",
+  "private": true,
+  "main": "src/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "node scripts/build-portable.cjs"
+  },
+  "dependencies": {
+    "memoryjs": "3.5.1",
+    "semver": "^7.7.0",
+    "yauzl": "3.4.0"
+  },
+  "overrides": {
+    "memoryjs": {
+      "eslint-config-airbnb-base": "^15.0.0"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.artemius466.smmwe-mp-launcher",
+    "productName": "SMMWE Multiplayer Launcher",
+    "artifactName": "SMMWE Multiplayer Launcher.exe",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "files": [
+      "src/**/*",
+      "logo.png",
+      "package.json"
+    ],
+    "win": {
+      "asar": false,
+      "icon": "logo.png"
+    },
+    "portable": {
+      "useZip": true
+    }
+  }
+}

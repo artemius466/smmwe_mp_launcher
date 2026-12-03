@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/.example-release.zip
+/.npm-cache/
+/.electron-cache/
+/.builder-cache/
+/.smoke/

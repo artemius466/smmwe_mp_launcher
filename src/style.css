@@ -1,0 +1,132 @@
+@font-face {
+    font-family: "Pixelify Sans";
+    src: url("fonts/Pixelify-Sans.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    font-family: "Pixelify Sans", "Segoe UI", sans-serif;
+    --yellow: #dd8e1b;
+    --ink: #271807;
+    --muted: #472b09;
+    --light: #fff;
+    --track: #8d550e;
+    color: var(--light);
+    background: var(--yellow);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button { font: inherit; }
+
+.titlebar {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 9px;
+    -webkit-app-region: drag;
+}
+
+.window-close {
+    -webkit-app-region: no-drag;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 28px;
+    padding: 0 0 2px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--light);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.window-close:hover { background: #27180718; }
+
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 43px 24px 6px;
+    text-align: center;
+}
+
+.brand-icon {
+    display: block;
+    flex: none;
+    object-fit: cover;
+    /* Blend out the slight variations in the PNG's yellow background. */
+    filter: grayscale(1) brightness(.71) contrast(8);
+    mix-blend-mode: screen;
+}
+
+.status { margin: 11px 0 9px; }
+
+.status, .window-close {
+    text-shadow: 0 1px 1px #522a0b, 0 0 2px #522a0ba0;
+}
+
+h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+p {
+    margin: 6px 0 0;
+    max-width: 346px;
+    font-size: 16px;
+    line-height: 1.125;
+    overflow-wrap: anywhere;
+    min-height: 18px;
+    max-height: 54px;
+    overflow: auto;
+}
+
+progress {
+    appearance: none;
+    display: block;
+    width: 228px;
+    height: 5px;
+    border: 0;
+    border-radius: 100px;
+    overflow: hidden;
+    background: var(--track);
+}
+
+progress::-webkit-progress-bar { background: var(--track); }
+progress::-webkit-progress-value { border-radius: 100px; background: var(--light); }
+
+progress:indeterminate {
+    background: linear-gradient(90deg, transparent, var(--light), transparent) no-repeat, var(--track);
+    background-size: 35% 100%, 100%;
+    animation: sweep 1.15s ease-in-out infinite alternate;
+}
+
+progress:indeterminate::-webkit-progress-bar { background: transparent; }
+@keyframes sweep { from { background-position: -50% 0, 0 0; } to { background-position: 155% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { progress:indeterminate { animation: none; background-position: center; } }
+
+.retry {
+    min-height: 31px;
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--light);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.retry:hover { background: var(--muted); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

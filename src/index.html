@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+    <title>SMM:WE Multiplayer</title>
+    <link rel="preload" href="fonts/Pixelify-Sans.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="renderer.js"></script>
+</head>
+<body>
+    <header class="titlebar">
+        <button id="close" class="window-close" type="button" aria-label="Close launcher">×</button>
+    </header>
+    <main>
+        <img class="brand-icon" src="../logo.png" alt="SMM:WE Multiplayer" width="148" height="110" decoding="sync">
+        <section class="status" aria-live="polite">
+            <h1 id="status-title">Starting launcher</h1>
+            <p id="status-detail"></p>
+        </section>
+        <progress id="progress" max="100" aria-label="Update progress"></progress>
+        <button id="retry" class="retry" type="button" hidden>Try again</button>
+    </main>
+</body>
+</html>
