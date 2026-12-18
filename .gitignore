@@ -5,3 +5,12 @@
 /.electron-cache/
 /.builder-cache/
 /.smoke/
+/collision-plugin/deps/
+/collision-plugin/bin/
+/collision-plugin/x64/
+/lobby-server/node_modules/
+/lobby-server/.wrangler/
+/collision-plugin/mp_collision/x64/
+/collision-plugin/build.log
+/Claude outputs/
+*.log

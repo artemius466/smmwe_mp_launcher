@@ -8,3 +8,10 @@ contextBridge.exposeInMainWorld('launcher', {
     close: () => ipcRenderer.send('launcher:close'),
     retry: () => ipcRenderer.send('launcher:retry')
 });
+
+contextBridge.exposeInMainWorld('lobby', {
+    onState: callback => {
+        ipcRenderer.on('lobby:state', (_event, state) => callback(state));
+    },
+    action: (name, arg) => ipcRenderer.invoke('lobby:action', name, arg)
+});

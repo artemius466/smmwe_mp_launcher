@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+    <title>SMM:WE Multiplayer - Salas</title>
+    <link rel="stylesheet" href="lobby.css">
+    <script defer src="i18n.js"></script>
+    <script defer src="lobby.js"></script>
+</head>
+<body>
+    <header class="titlebar">
+        <span class="title" data-i18n="title">Salas</span>
+        <span id="badges" class="badges"></span>
+        <select id="lang" class="lang" aria-label="Idioma / Language / Idioma / Язык">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+        </select>
+        <button id="close" class="window-close" type="button" aria-label="Cerrar">×</button>
+    </header>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <!-- Lista de salas -->
+    <main id="browse">
+        <section class="card">
+            <h2 data-i18n="createRoom">Crear sala</h2>
+            <form id="create-form" class="stack">
+                <label><span data-i18n="roomName">Nombre</span>
+                    <input id="create-name" maxlength="24" placeholder="Sala de …" required>
+                </label>
+                <div class="row">
+                    <label class="grow"><span data-i18n="maxPlayers">Jugadores máximos</span>
+                        <select id="create-max">
+                            <option>2</option><option>3</option><option selected>4</option>
+                            <option>5</option><option>6</option><option>8</option>
+                            <option>10</option><option>12</option><option>16</option>
+                        </select>
+                    </label>
+                    <label class="check"><input id="create-public" type="checkbox" checked> <span data-i18n="public">Pública</span></label>
+                </div>
+                <button class="primary" type="submit" data-i18n="createAndHost">Crear y ser anfitrión</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 data-i18n="joinWithCode">Unirse con código</h2>
+            <form id="join-form" class="row">
+                <input id="join-code" class="grow code" maxlength="6" placeholder="ABC123" required>
+                <button class="primary" type="submit" data-i18n="join">Unirse</button>
+            </form>
+        </section>
+
+        <section class="card grow-card">
+            <div class="row between">
+                <h2 data-i18n="publicRooms">Salas públicas</h2>
+                <button id="refresh" class="ghost" type="button" data-i18n="refresh">Actualizar</button>
+            </div>
+            <ul id="room-list" class="list"></ul>
+            <p id="room-list-empty" class="muted"></p>
+        </section>
+    </main>
+
+    <!-- Dentro de una sala -->
+    <main id="room" hidden>
+        <section class="card">
+            <div class="row between">
+                <div>
+                    <h2 id="room-name"></h2>
+                    <p id="room-code-line" class="muted"><span data-i18n="code">Código:</span> <strong id="room-code"></strong> <button id="copy-code" class="small" type="button" data-i18n="copyCode">Copiar</button></p>
+                </div>
+                <span id="room-phase" class="phase"></span>
+            </div>
+            <p id="room-help" class="help"></p>
+        </section>
+
+        <section id="collision-card" class="card">
+            <h2 data-i18n="collision.title">Colisión</h2>
+            <div class="stack options">
+                <label class="check"><input id="col-enabled" type="checkbox"> <span data-i18n="collision.enabled">Colisión entre jugadores</span></label>
+                <label class="check sub-option"><input id="col-grace" type="checkbox"> <span data-i18n="collision.startGrace">Sin colisión los primeros 5 segundos del nivel</span></label>
+                <label class="check sub-option"><input id="col-pipes" type="checkbox"> <span data-i18n="collision.pipesDoors">Sin colisión cerca de tuberías y puertas</span></label>
+            </div>
+            <p id="collision-note" class="muted note"></p>
+        </section>
+
+        <section class="card grow-card">
+            <div class="row between">
+                <h2><span data-i18n="players">Jugadores</span> <span id="player-count" class="muted"></span></h2>
+                <label id="max-wrap" class="inline" hidden><span data-i18n="max">Máx.</span>
+                    <select id="room-max"></select>
+                </label>
+            </div>
+            <ul id="players" class="list"></ul>
+        </section>
+
+        <div class="row actions">
+            <button id="abort" class="ghost" type="button" hidden data-i18n="cancelMatch">Cancelar partida</button>
+            <button id="leave" class="danger" type="button" data-i18n="leaveRoom">Salir de la sala</button>
+        </div>
+    </main>
+</body>
+</html>

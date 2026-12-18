@@ -44,6 +44,17 @@
     },
     "portable": {
       "useZip": true
-    }
+    },
+    "extraResources": [
+      {
+        "from": "collision-plugin/bin",
+        "to": "addons",
+        "filter": [
+          "AurieCore.dll",
+          "YYToolkit.dll",
+          "mp_collision.dll"
+        ]
+      }
+    ]
   }
 }
