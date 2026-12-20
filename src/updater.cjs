@@ -1,7 +1,7 @@
 const { constants, createReadStream, createWriteStream } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const semver = require('semver');
@@ -28,6 +28,21 @@ async function statIfPresent(filePath) {
 
 async function isRegularFile(filePath) {
     return (await statIfPresent(filePath))?.isFile() === true;
+}
+
+async function checkFolderWritable(gameDir) {
+    const probePath = path.join(gameDir, `.smmwe-write-test-${randomUUID()}.tmp`);
+    try {
+        const probe = await fs.open(probePath, 'wx');
+        try {
+            await probe.close();
+        } finally {
+            await fs.unlink(probePath);
+        }
+    } catch (error) {
+        if (!['EACCES', 'EPERM', 'EROFS'].includes(error.code)) throw error;
+        throw new Error('Can’t write to this folder. Move the game and launcher together to a writable folder like Documents or Desktop.', { cause: error });
+    }
 }
 
 async function hashFile(filePath) {
@@ -233,13 +248,14 @@ async function installRelease(gameDir, release, report) {
 }
 
 async function prepareGame(gameDir, report, channel = 'main') {
-    const channelName = channel === 'early-access' ? 'Early Access' : 'Main';
-    report({ title: 'Checking for updates', detail: `Looking up the latest ${channelName} release` });
     const gameExe = path.join(gameDir, 'SMM_WE.exe');
     if (!(await isRegularFile(gameExe))) {
         throw new Error('Place this launcher in the same folder as SMM_WE.exe, then open it again.');
     }
+    await checkFolderWritable(gameDir);
 
+    const channelName = channel === 'early-access' ? 'Early Access' : 'Main';
+    report({ title: 'Checking for updates', detail: `Looking up the latest ${channelName} release` });
     await recoverUpdate(gameDir);
     const installed = await readInstalledRelease(gameDir);
     let release;

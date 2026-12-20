@@ -2,6 +2,8 @@
 
 Put **SMMWE Multiplayer Launcher.exe** next to **SMM_WE.exe** and open the launcher. The first launch of each build extracts Electron into a per-user cache. Later launches reuse that runtime.
 
+Keep the game and launcher together in a folder you can write to without administrator rights, such as a folder under Documents or Desktop. The launcher checks this when you click **Launch**.
+
 Choose **Main** or **Early Access** and click **Launch**. Main uses the GitHub release marked **Latest**. Early Access uses the first published **Pre-release** in the GitHub releases list. The launcher defaults to Main and remembers the channel you last launched with.
 
 Both channels download and verify `release.zip` when the selected release needs to be installed. The launcher then starts the game and closes. If GitHub is unreachable, the launcher can start the game with a verified installation from the selected channel.
