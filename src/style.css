@@ -10,7 +10,6 @@
     font-family: "Pixelify Sans", "Segoe UI", sans-serif;
     --yellow: #dd8e1b;
     --ink: #271807;
-    --muted: #472b09;
     --light: #fff;
     --track: #8d550e;
     color: var(--light);
@@ -70,7 +69,7 @@ main {
 
 .status { margin: 11px 0 9px; }
 
-.status, .window-close {
+.status, .window-close, .launch-form label {
     text-shadow: 0 1px 1px #522a0b, 0 0 2px #522a0ba0;
 }
 
@@ -123,10 +122,12 @@ progress:indeterminate::-webkit-progress-bar { background: transparent; }
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: var(--ink);
 }
 
-.launch-form label { font-weight: 700; }
+.launch-form label {
+    color: var(--light);
+    font-weight: 700;
+}
 
 .launch-form select,
 .launch-form button {
@@ -144,11 +145,11 @@ progress:indeterminate::-webkit-progress-bar { background: transparent; }
 
 .launch-form button {
     padding: 4px 14px;
-    background: var(--ink);
+    background: color-mix(in srgb, var(--yellow) 74%, black);
     color: var(--light);
     font-size: 16px;
     font-weight: 700;
 }
 
-.launch-form button:hover { background: var(--muted); }
+.launch-form button:hover { background: color-mix(in srgb, var(--yellow) 68%, black); }
 button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
