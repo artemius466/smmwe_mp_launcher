@@ -16,11 +16,18 @@
     <main>
         <img class="brand-icon" src="../logo.png" alt="SMM:WE Multiplayer" width="148" height="110" decoding="sync">
         <section class="status" aria-live="polite">
-            <h1 id="status-title">Starting launcher</h1>
+            <h1 id="status-title"></h1>
             <p id="status-detail"></p>
         </section>
-        <progress id="progress" max="100" aria-label="Update progress"></progress>
-        <button id="retry" class="retry" type="button" hidden>Try again</button>
+        <progress id="progress" max="100" aria-label="Update progress" hidden></progress>
+        <form id="launch-form" class="launch-form">
+            <label for="channel">Release channel</label>
+            <select id="channel" name="channel">
+                <option value="main">Main</option>
+                <option value="early-access">Early Access</option>
+            </select>
+            <button id="launch" type="submit">Launch</button>
+        </form>
     </main>
 </body>
 </html>

@@ -20,7 +20,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }
-button { font: inherit; }
+button, select { font: inherit; }
 
 .titlebar {
     position: absolute;
@@ -92,6 +92,8 @@ p {
     overflow: auto;
 }
 
+.status > :empty { display: none; }
+
 progress {
     appearance: none;
     display: block;
@@ -116,17 +118,37 @@ progress:indeterminate::-webkit-progress-bar { background: transparent; }
 @keyframes sweep { from { background-position: -50% 0, 0 0; } to { background-position: 155% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { progress:indeterminate { animation: none; background-position: center; } }
 
-.retry {
+.launch-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--ink);
+}
+
+.launch-form label { font-weight: 700; }
+
+.launch-form select,
+.launch-form button {
     min-height: 31px;
-    padding: 4px 14px;
     border: 0;
     border-radius: 5px;
+    cursor: pointer;
+}
+
+.launch-form select {
+    padding: 4px 8px;
+    background: var(--light);
+    color: var(--ink);
+}
+
+.launch-form button {
+    padding: 4px 14px;
     background: var(--ink);
     color: var(--light);
     font-size: 16px;
     font-weight: 700;
-    cursor: pointer;
 }
 
-.retry:hover { background: var(--muted); }
-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.launch-form button:hover { background: var(--muted); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

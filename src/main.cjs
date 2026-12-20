@@ -1,5 +1,5 @@
 const { app, BrowserWindow, ipcMain, Menu } = require('electron');
-const { unlink } = require('node:fs/promises');
+const { mkdir, readFile, rename, unlink, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { spawn, execFile } = require('node:child_process');
 
@@ -9,6 +9,32 @@ const gameDir = app.isPackaged
 
 let window;
 let running = false;
+
+function channelPreferencePath() {
+    return path.join(app.getPath('userData'), 'release-channel');
+}
+
+async function readChannelPreference() {
+    try {
+        const channel = await readFile(channelPreferencePath(), 'utf8');
+        return channel === 'early-access' ? channel : 'main';
+    } catch (error) {
+        if (error.code !== 'ENOENT') console.warn('Could not read the release channel preference:', error);
+        return 'main';
+    }
+}
+
+async function saveChannelPreference(channel) {
+    const preference = channelPreferencePath();
+    const temporary = `${preference}.tmp`;
+    try {
+        await mkdir(path.dirname(preference), { recursive: true });
+        await writeFile(temporary, channel);
+        await rename(temporary, preference);
+    } catch (error) {
+        console.warn('Could not save the release channel preference:', error);
+    }
+}
 
 function report(state) {
     if (!window || window.isDestroyed()) return;
@@ -66,15 +92,16 @@ async function waitUntilInjectable(pid, { timeoutMs = 120_000, pollMs = 1000 } =
     throw new Error('Timed out waiting for the game window to appear.');
 }
 
-async function runLauncher() {
+async function runLauncher(channel) {
     if (running) return;
     running = true;
     let gamePid = null;
 
     try {
+        await saveChannelPreference(channel);
         const memoryjs = require('memoryjs');
         const { prepareGame } = require('./updater.cjs');
-        const { gameExe, version, offline } = await prepareGame(gameDir, report);
+        const { gameExe, version, offline } = await prepareGame(gameDir, report, channel);
 
         report({
             title: 'Starting SMM:WE',
@@ -120,6 +147,7 @@ async function runLauncher() {
 }
 
 async function openWindow() {
+    const channel = await readChannelPreference();
     Menu.setApplicationMenu(null);
     window = new BrowserWindow({
         title: 'SMM:WE Multiplayer',
@@ -142,12 +170,9 @@ async function openWindow() {
     });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', event => event.preventDefault());
-    const shown = new Promise(resolve => window.once('show', resolve));
-    const painted = new Promise(resolve => window.webContents.ipc.once('launcher:painted', resolve));
     window.once('ready-to-show', () => window.show());
 
-    await Promise.all([window.loadFile(path.join(__dirname, 'index.html')), shown, painted]);
-    await runLauncher();
+    await window.loadFile(path.join(__dirname, 'index.html'), { query: { channel } });
 }
 
 function isLauncherWindow(event) {
@@ -160,8 +185,10 @@ if (app.requestSingleInstanceLock()) {
         // Don't let the user close the window mid-injection and orphan a vanilla game process.
         if (isLauncherWindow(event) && !running) app.quit();
     });
-    ipcMain.on('launcher:retry', event => {
-        if (isLauncherWindow(event)) void runLauncher();
+    ipcMain.on('launcher:launch', (event, channel) => {
+        if (isLauncherWindow(event) && (channel === 'main' || channel === 'early-access')) {
+            void runLauncher(channel);
+        }
     });
     app.on('second-instance', () => {
         if (!window || window.isDestroyed()) return;

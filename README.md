@@ -1,6 +1,10 @@
 # SMM:WE Multiplayer Launcher
 
-Put **SMMWE Multiplayer Launcher.exe** next to **SMM_WE.exe** and open the launcher. The first launch of each build extracts Electron into a per-user cache. Later launches reuse that runtime. Once the launcher window is visible, it checks GitHub for the latest stable multiplayer release. When installed files are missing, have changed, or are older, it downloads and verifies `release.zip` before replacing the mod files. It then starts the game and closes. If GitHub is unreachable, the launcher can start the game with the last verified installation.
+Put **SMMWE Multiplayer Launcher.exe** next to **SMM_WE.exe** and open the launcher. The first launch of each build extracts Electron into a per-user cache. Later launches reuse that runtime.
+
+Choose **Main** or **Early Access** and click **Launch**. Main uses the GitHub release marked **Latest**. Early Access uses the first published **Pre-release** in the GitHub releases list. The launcher defaults to Main and remembers the channel you last launched with.
+
+Both channels download and verify `release.zip` when the selected release needs to be installed. The launcher then starts the game and closes. If GitHub is unreachable, the launcher can start the game with a verified installation from the selected channel.
 
 The launcher installs the three DLLs shipped in the release ZIP next to the game. After `SMM_WE.exe` opens its window, the launcher uses `memoryjs` to load `mod_entrypoint.dll` into the game process it started.
 

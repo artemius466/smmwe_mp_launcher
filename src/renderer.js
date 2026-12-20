@@ -1,13 +1,20 @@
 const title = document.querySelector('#status-title');
 const detail = document.querySelector('#status-detail');
 const progress = document.querySelector('#progress');
-const retry = document.querySelector('#retry');
+const form = document.querySelector('#launch-form');
+const channel = document.querySelector('#channel');
+const launch = document.querySelector('#launch');
+
+if (new URLSearchParams(location.search).get('channel') === 'early-access') {
+    channel.value = 'early-access';
+}
 
 window.launcher.onStatus(state => {
     title.textContent = state.title;
     detail.textContent = state.detail;
     progress.hidden = Boolean(state.error);
-    retry.hidden = !state.error;
+    form.hidden = !state.error;
+    if (state.error) launch.textContent = 'Try again';
 
     if (typeof state.progress === 'number') {
         progress.value = state.progress;
@@ -17,11 +24,8 @@ window.launcher.onStatus(state => {
 });
 
 document.querySelector('#close').addEventListener('click', () => window.launcher.close());
-retry.addEventListener('click', () => window.launcher.retry());
-
-const firstPaint = new PerformanceObserver(entries => {
-    if (!entries.getEntriesByName('first-contentful-paint').length) return;
-    firstPaint.disconnect();
-    window.launcher.painted();
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.hidden = true;
+    window.launcher.launch(channel.value);
 });
-firstPaint.observe({ type: 'paint', buffered: true });

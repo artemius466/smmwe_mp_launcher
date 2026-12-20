@@ -8,7 +8,7 @@ const semver = require('semver');
 const yauzl = require('yauzl');
 
 const REPO = 'artemius466/smmwe-mp-releases';
-const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+const RELEASE_API = `https://api.github.com/repos/${REPO}/releases`;
 const DOWNLOAD_HOSTS = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
 const MOD_FILES = ['EOSSDK-Win64-Shipping.dll', 'mod_entrypoint.dll', 'YYTKStandalone.dll'];
 const RECEIPT = '.smmwe-mp-version.json';
@@ -36,7 +36,7 @@ async function hashFile(filePath) {
     return hash.digest('hex');
 }
 
-async function readInstalledVersion(gameDir) {
+async function readInstalledRelease(gameDir) {
     const receiptPath = path.join(gameDir, RECEIPT);
     if (!(await isRegularFile(receiptPath))) return null;
 
@@ -55,23 +55,42 @@ async function readInstalledVersion(gameDir) {
         if (typeof digest !== 'string' || !SHA256.test(digest) || !(await isRegularFile(filePath))) return null;
         if (await hashFile(filePath) !== digest) return null;
     }
-    return receipt.version;
+    return { version: receipt.version, tag: receipt.tag, channel: receipt.channel ?? 'main' };
 }
 
-async function latestRelease() {
-    const response = await fetch(RELEASE_API, {
+async function fetchReleases(url, signal) {
+    const response = await fetch(url, {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SMMWE-MP-Launcher' },
         redirect: 'error',
-        signal: AbortSignal.timeout(12_000)
+        signal
     });
     if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}.`);
+    return response;
+}
 
-    const release = await response.json();
+async function latestPrerelease(signal) {
+    for (let page = 1; ; page++) {
+        const response = await fetchReleases(`${RELEASE_API}?per_page=100&page=${page}`, signal);
+        const releases = await response.json();
+        if (!Array.isArray(releases)) throw new Error('GitHub returned an invalid release list.');
+
+        const release = releases.find(entry => entry?.prerelease === true && entry.draft === false);
+        if (release) return release;
+        if (!/\brel="next"/.test(response.headers.get('link') ?? '')) return null;
+    }
+}
+
+async function releaseForChannel(channel) {
+    const signal = AbortSignal.timeout(12_000);
+    const release = channel === 'early-access'
+        ? await latestPrerelease(signal)
+        : await (await fetchReleases(`${RELEASE_API}/latest`, signal)).json();
+    if (!release) return null;
     const tag = release?.tag_name;
     const version = typeof tag === 'string' ? semver.valid(tag) : null;
     if (!version) throw new Error('GitHub returned an invalid release version.');
 
-    return { tag, version, asset: release.assets?.find(asset => asset.name === 'release.zip') };
+    return { channel, tag, version, asset: release.assets?.find(asset => asset.name === 'release.zip') };
 }
 
 async function fetchArchive(tag) {
@@ -190,7 +209,8 @@ async function installRelease(gameDir, release, report) {
 
         const files = {};
         for (const name of MOD_FILES) files[name] = await hashFile(path.join(stagingDir, name));
-        const receipt = JSON.stringify({ version: release.version, files }, null, 2);
+        const { version, tag, channel } = release;
+        const receipt = JSON.stringify({ version, tag, channel, files }, null, 2);
         await fs.writeFile(path.join(stagingDir, RECEIPT), receipt + '\n', { flag: 'wx' });
 
         for (const name of MANAGED_FILES) {
@@ -212,28 +232,30 @@ async function installRelease(gameDir, release, report) {
     }
 }
 
-async function prepareGame(gameDir, report) {
-    report({ title: 'Checking for updates', detail: 'Looking up the latest multiplayer release' });
+async function prepareGame(gameDir, report, channel = 'main') {
+    const channelName = channel === 'early-access' ? 'Early Access' : 'Main';
+    report({ title: 'Checking for updates', detail: `Looking up the latest ${channelName} release` });
     const gameExe = path.join(gameDir, 'SMM_WE.exe');
     if (!(await isRegularFile(gameExe))) {
         throw new Error('Place this launcher in the same folder as SMM_WE.exe, then open it again.');
     }
 
     await recoverUpdate(gameDir);
-    const installed = await readInstalledVersion(gameDir);
+    const installed = await readInstalledRelease(gameDir);
     let release;
     try {
-        release = await latestRelease();
+        release = await releaseForChannel(channel);
     } catch (error) {
-        if (installed) return { gameExe, version: installed, offline: true };
+        if (installed?.channel === channel) return { gameExe, version: installed.version, offline: true };
         throw new Error(`Could not check for updates. Check your connection and try again. ${error.message}`, { cause: error });
     }
+    if (!release) throw new Error(`There is no published ${channelName} release on GitHub yet.`);
 
-    if (!installed || semver.lt(installed, release.version)) {
+    if (installed?.channel !== channel || installed.version !== release.version ||
+        (installed.tag && installed.tag !== release.tag)) {
         await installRelease(gameDir, release, report);
-        return { gameExe, version: release.version };
     }
-    return { gameExe, version: installed };
+    return { gameExe, version: release.version };
 }
 
 module.exports = { prepareGame };
