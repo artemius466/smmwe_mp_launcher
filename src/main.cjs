@@ -101,11 +101,11 @@ async function runLauncher(channel) {
         await saveChannelPreference(channel);
         const memoryjs = require('memoryjs');
         const { prepareGame } = require('./updater.cjs');
-        const { gameExe, version, offline } = await prepareGame(gameDir, report, channel);
+        const { gameExe, version } = await prepareGame(gameDir, report, channel);
 
         report({
             title: 'Starting SMM:WE',
-            detail: offline ? `Offline — multiplayer ${version} installed` : `Multiplayer ${version} is ready`,
+            detail: `Multiplayer ${version} is ready`,
             progress: 100
         });
 

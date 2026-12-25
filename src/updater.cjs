@@ -4,11 +4,14 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
+const { setTimeout: delay } = require('node:timers/promises');
 const semver = require('semver');
 const yauzl = require('yauzl');
 
 const REPO = 'artemius466/smmwe-mp-releases';
 const RELEASE_API = `https://api.github.com/repos/${REPO}/releases`;
+const CHECK_ATTEMPTS = 3;
+const CHECK_TIMEOUT_MS = 30_000;
 const DOWNLOAD_HOSTS = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com']);
 const MOD_FILES = ['EOSSDK-Win64-Shipping.dll', 'mod_entrypoint.dll', 'YYTKStandalone.dll'];
 const RECEIPT = '.smmwe-mp-version.json';
@@ -79,7 +82,12 @@ async function fetchReleases(url, signal) {
         redirect: 'error',
         signal
     });
-    if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}.`);
+    if (!response.ok) {
+        await response.body?.cancel();
+        const error = new Error(`GitHub returned HTTP ${response.status}.`);
+        error.status = response.status;
+        throw error;
+    }
     return response;
 }
 
@@ -96,7 +104,7 @@ async function latestPrerelease(signal) {
 }
 
 async function releaseForChannel(channel) {
-    const signal = AbortSignal.timeout(12_000);
+    const signal = AbortSignal.timeout(CHECK_TIMEOUT_MS);
     const release = channel === 'early-access'
         ? await latestPrerelease(signal)
         : await (await fetchReleases(`${RELEASE_API}/latest`, signal)).json();
@@ -106,6 +114,25 @@ async function releaseForChannel(channel) {
     if (!version) throw new Error('GitHub returned an invalid release version.');
 
     return { channel, tag, version, asset: release.assets?.find(asset => asset.name === 'release.zip') };
+}
+
+async function checkForUpdates(channel, report) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await releaseForChannel(channel);
+        } catch (error) {
+            const timedOut = error.name === 'TimeoutError';
+            const retryable = timedOut || error instanceof TypeError ||
+                error.status === 408 || error.status >= 500;
+            if (!retryable || attempt >= CHECK_ATTEMPTS) {
+                const reason = timedOut ? 'GitHub timed out.' :
+                    error instanceof TypeError ? 'Could not reach GitHub.' : error.message;
+                throw new Error(`Could not check for updates. ${reason} Try again later.`, { cause: error });
+            }
+            report({ title: 'Checking for updates', detail: `Retrying GitHub (attempt ${attempt + 1} of ${CHECK_ATTEMPTS})` });
+            await delay(1000 * attempt);
+        }
+    }
 }
 
 async function fetchArchive(tag) {
@@ -257,16 +284,10 @@ async function prepareGame(gameDir, report, channel = 'main') {
     const channelName = channel === 'early-access' ? 'Early Access' : 'Main';
     report({ title: 'Checking for updates', detail: `Looking up the latest ${channelName} release` });
     await recoverUpdate(gameDir);
-    const installed = await readInstalledRelease(gameDir);
-    let release;
-    try {
-        release = await releaseForChannel(channel);
-    } catch (error) {
-        if (installed?.channel === channel) return { gameExe, version: installed.version, offline: true };
-        throw new Error(`Could not check for updates. Check your connection and try again. ${error.message}`, { cause: error });
-    }
+    const release = await checkForUpdates(channel, report);
     if (!release) throw new Error(`There is no published ${channelName} release on GitHub yet.`);
 
+    const installed = await readInstalledRelease(gameDir);
     if (installed?.channel !== channel || installed.version !== release.version ||
         (installed.tag && installed.tag !== release.tag)) {
         await installRelease(gameDir, release, report);

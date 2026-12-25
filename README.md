@@ -6,7 +6,9 @@ Keep the game and launcher together in a folder you can write to without adminis
 
 Choose **Main** or **Early Access** and click **Launch**. Main uses the GitHub release marked **Latest**. Early Access uses the first published **Pre-release** in the GitHub releases list. The launcher defaults to Main and remembers the channel you last launched with.
 
-Both channels download and verify `release.zip` when the selected release needs to be installed. The launcher then starts the game and closes. If GitHub is unreachable, the launcher can start the game with a verified installation from the selected channel.
+Both channels require a successful GitHub update check before launching, even with multiplayer already installed. The launcher retries temporary failures twice, allowing 30 seconds per attempt. If the check fails, it shows an error and leaves installed files in place.
+
+After a successful check, the launcher downloads and verifies `release.zip` only if the selected release needs to be installed. It then starts the game and closes.
 
 The launcher installs the three DLLs shipped in the release ZIP next to the game. After `SMM_WE.exe` opens its window, the launcher uses `memoryjs` to load `mod_entrypoint.dll` into the game process it started.
 
